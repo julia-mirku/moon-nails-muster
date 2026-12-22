@@ -1470,7 +1470,7 @@ html #salons .infocard,html #programm .akt-stage,html #kritiken .kq{background-c
 <!-- FINALE -->
 <section class="sec grain" id="gutschein">
   <div class="wrap">
-    <div class="gs-ticket reveal">
+    <div class="rzw"><div class="gs-ticket reveal">
       <div class="gs-l">
         <span class="kicker" data-en="Online booking">Online buchen</span>
         <h2 class="t" data-en="Your appointment <em>under&nbsp;the&nbsp;moon</em>">Ihr Termin <em>unter dem&nbsp;Mond</em></h2>
@@ -1484,7 +1484,7 @@ html #salons .infocard,html #programm .akt-stage,html #kritiken .kq{background-c
           <span class="gc-foot"><span>Treatwell</span><span>Zürich</span></span>
         </div>
       </div>
-    </div>
+    </div></div>
   </div>
 </section>
 <section class="finale grain" id="kontakt">
@@ -4838,5 +4838,12 @@ addEventListener("online",function(){/* Netz wieder da: alles Kaputte noch einma
 if(doc.readyState==="loading")doc.addEventListener("DOMContentLoaded",start);else start();
 })();
 </script>
+<style id="maus-zone-22-12">
+/* Beim Zeigen bewegt sich das Element, die Zone fuer die Maus bleibt liegen */
+@media(hover:hover){
+.rzw:hover .gs-ticket{transform:translateY(-3px);box-shadow:0 0 0 1px var(--gold-2),0 36px 70px -34px rgba(32,34,43,.85)}
+.live .rzw:hover .gcard{transform:rotate(-1deg) translateY(-4px)}
+}
+</style>
 </body>
 </html>
