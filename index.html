@@ -1699,7 +1699,7 @@ if(H.classList.contains('sv')){(()=>{const stg=$('#aktStage');if(!stg)return;con
   /* Telefon: derselbe Mond aus fertigen Ebenen. Das Loch in der Nacht wächst als Ganzes, der Himmel darin wird zurückgerechnet und steht still */
   if(stg.animate&&(innerWidth<700||(innerHeight<500&&matchMedia('(pointer:coarse)').matches))){
     if(rm){stg.classList.add('vh-off');window.__svAkt=fn=>fn();return}
-    const AUF=1960,ZU=400,eng=v=>Math.max(0,Math.min(1,v)),kub=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+    const AUF=1960,AUF1=800,ZU=400,eng=v=>Math.max(0,Math.min(1,v)),kub=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
     const na=document.createElement('span');na.className='nacht leicht';na.innerHTML='<span class="nl-n"></span><canvas></canvas>';stg.appendChild(na);
     const cv=na.lastChild,cx=cv.getContext('2d'),mb=new Image();
     let w=0,h=0,lh=0,br=0,R0=0,RM=0,q=1,him=null,mk=null,rg=null,sg=null,MG=0,cur=0,lauf=null,offen=false,nr=0;
@@ -1723,8 +1723,8 @@ if(H.classList.contains('sv')){(()=>{const stg=$('#aktStage');if(!stg)return;con
       const e=Math.log(RM/R0)/4,rr=[0,1,2,3].map(z=>R0*Math.exp(e*(z+.5))),rk=Math.min(.75,Math.sqrt(6e5/rr.reduce((s,r)=>s+4*(r+64)*(r+64),0)));rg=rr.map((r,z)=>{const [c,y]=bl(r+64,rk);schein(y,rk,r+8,'rgba(255,236,170,.55)',34);frei(y,r);const g=y.createRadialGradient(0,0,Math.max(0,r-66),0,0,r);for(let i=0;i<=14;i++){const u=Math.max(0,r-66)+Math.min(66,r)*i/14;g.addColorStop(i/14,'rgba(255,240,190,'+(.35*(1-gl(u,r-6,20))*eng((u-r+66)/12)).toFixed(4)+')')}y.fillStyle=g;rund(y,r);y.fill();return{c,r,a:R0*Math.exp(e*z),b:R0*Math.exp(e*(z+1))}})}
     /* weicher Rand wie box-shadow: Rand bei e, Unschärfe 2*s */
     const gl=(r,e,s)=>{const z=(e-r)/s*.7071,t=1/(1+.3275911*Math.abs(z)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-z*z);return .5*(1+(z<0?-y:y))};
-    function bild(c){const a=kub(eng(c/.34)),b=kub(eng((c-.3)/.7)),R=R0+(RM-R0)*b,s=R/R0,ro=eng(b*12)*(1-eng((b-.75)/.25)),mo=eng(a*1.6)*(1-eng(b/.3)),g=eng(b/.3),l=R-1.2*(1-g)+Math.min(1.6,(s-1)*.9)*g;
-      cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='copy';cx.drawImage(him,0,0,cv.width,cv.height);cx.setTransform(q,0,0,q,w/2*q,h/2*q);
+    function bild(c,z){const a=z?1:kub(eng(c/.34)),b=z?z.b:kub(eng((c-.3)/.7)),Y=z?z.y:h/2,R=R0+((z?z.rm:RM)-R0)*b,s=R/R0,ro=eng(b*12)*(1-eng((b-.75)/.25)),mo=(z?z.m:eng(a*1.6))*(1-eng(b/.3)),g=eng(b/.3),l=R-1.2*(1-g)+Math.min(1.6,(s-1)*.9)*g;
+      cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='copy';cx.drawImage(him,0,0,cv.width,cv.height);cx.setTransform(q,0,0,q,w/2*q,Y*q);
       if(b>.0008){cx.globalCompositeOperation='destination-out';cx.fillStyle='#000';cx.beginPath();cx.arc(0,0,l,0,2*Math.PI);cx.fill()}
       cx.globalCompositeOperation='source-over';
       if(ro>0)rg.forEach((x,i)=>{const o=ro*(i?eng(Math.log(R/x.a)/.09+.5):1)*(i<3?1-eng(Math.log(R/x.b)/.09-.5):1);if(!(o>0))return;const f=R/x.r,g=(x.r+64)*f;cx.globalAlpha=o;cx.drawImage(x.c,-g,-g,2*g,2*g);cx.strokeStyle='rgba(255,240,190,.9)';cx.lineWidth=2*f;cx.beginPath();cx.arc(0,0,R+f,0,2*Math.PI);cx.stroke()});
@@ -1738,20 +1738,35 @@ if(H.classList.contains('sv')){(()=>{const stg=$('#aktStage');if(!stg)return;con
     let da=null;const bereit=()=>da||(da=Promise.race([(()=>{mb.src='img/mond_14-12.webp';return mb.decode().catch(()=>{})})(),new Promise(r=>setTimeout(r,1500))]));
     const frisch=()=>{if(Math.abs(stg.clientHeight-h)>1||Math.abs(na.getBoundingClientRect().width-w)>.1)bau(stg.clientHeight)};
     const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();if(!offen){frisch();nah()}bereit().then(()=>{if(!offen&&!him){frisch();flaeche();bild(.5);bild(0)}})}},{rootMargin:'120% 0px'});
-    /* Beim Rollen geht es los, wenn die Karte vor Augen ist: ihre Mitte (bei hohen Karten die Mitte des Teils, der den Bildschirm füllt) steht im mittleren Teil des Bildschirms.
-       Steht die Seite 0,25 s still, reicht es, dass die Karte gut zu sehen ist; nach einem Sprung aus dem Menü reicht jeder sichtbare Teil. So bleiben die Preise nie verdeckt */
-    /* solange ein Stück zu sehen ist, wird alle 0,5 s nachgesehen: Überschrift und Karte rücken beim Einblenden noch etwas */
-    let ruhe=0,sprung=false;const lage=still=>{const r=stg.getBoundingClientRect(),v=innerHeight,m=Math.min(r.height/2,v*.42);if(r.bottom<=0||r.top>=v)return false;
-      if(!still)return r.top+m<=v*.6&&r.bottom-m>=v*.36;const s=Math.min(r.bottom,v)-Math.max(r.top,0);return sprung||r.top<0||s>=v*.3||s>=r.height*.5};
-    const schau=e=>{clearTimeout(ruhe);if(offen)return;if(!lage(e===1)){const r=stg.getBoundingClientRect();if(e!==1||r.bottom>0&&r.top<innerHeight)ruhe=setTimeout(schau,e===1?500:250,1);return}offen=true;removeEventListener('scroll',schau);nah();frisch();bereit().then(auf)};
+    /* Sobald ein Streifen Himmel im Bild ist, steigt der Mond am unteren Bildschirmrand auf und bleibt beim Weiterrollen ganz zu sehen.
+       Geöffnet wird, wenn die Karte gut ein Drittel des Bildschirms füllt, wenn das Rollen kurz ruht oder nach einem Sprung aus dem Menü. So steht der Himmel nie leer, und die Preise bleiben nie verdeckt */
+    let sprung=false,steigt=false,still=0;
+    /* Himmel und Mond sind sofort deckend da, ohne das langsame Einblenden */
+    {const e=stg.closest('.reveal');if(e)e.style.cssText+=';opacity:1;transform:none;transition:none'}
+    const blick=()=>{const r=stg.getBoundingClientRect(),v=innerHeight,o=Math.max(0,-r.top),u=Math.min(h,v-r.top);return{o,u,s:u-o,v,oben:r.top<0}};
+    const reif=k=>{const ruht=performance.now()-still>150;return k.s>=k.v*.36||k.s>=h*.5||ruht&&(sprung||k.oben&&k.s>40||k.s>=k.v*.2)};
+    const steig=()=>{if(offen||steigt)return;steigt=true;nah();frisch();bereit().then(()=>{if(offen||!steigt)return;if(!him)flaeche();const m=++nr;let t0=0,za=0,zb=-1,y=0,ziel=0,rm=RM,alt='',zaeh=0;
+      const lauft=t=>{if(m!==nr)return;const roh=t0?t-t0:16,dt=Math.min(roh,50);t0=t;const k=blick();
+        if(zb<0&&k.s<=0){steigt=false;nr++;na.classList.remove('mal');return}
+        if(roh>30&&++zaeh===3&&q>1){q*=.6;cv.width=Math.ceil(w*q);cv.height=Math.ceil(lh*q);alt=''}
+        const rand=R0+14;if(zb<0)ziel=k.s>2*rand?Math.max(k.o+rand,Math.min(k.u-rand,h/2)):(k.o>0&&k.u>=h?k.o-R0*.1+Math.min(1,k.s/rand)*R0*.3:k.u-Math.min(k.s*.5,rand));
+        if(!za)y=k.o>0&&k.u>=h?ziel:k.u+R0*.5;
+        za+=dt;y+=(ziel-y)*(1-Math.exp(-dt/75));
+        if(zb<0&&za>=190&&reif(k)){zb=0;offen=true;removeEventListener('scroll',schau);rm=Math.hypot(w/2,Math.max(ziel,h-ziel))+30}
+        else if(zb>=0)zb+=dt;
+        const u=eng(zb/AUF1),b=zb<0?0:kub(u),n=y.toFixed(1)+' '+b;lauf=zb<0?null:{alle:[],c:.3+.7*u};
+        if(n!==alt){alt=n;bild(0,{b,y,rm,m:1});na.classList.add('mal')}
+        if(u<1||zb<0)requestAnimationFrame(lauft);else{cur=1;lauf=null;steigt=false;stg.classList.add('vh-off');stg.classList.remove('nah');leer()}};
+      requestAnimationFrame(lauft)})};
+    const schau=()=>{if(offen)return;still=performance.now();const k=blick();if(k.s>=12)steig()};
     /* auch ohne Rollen: wenn sich die Seite darüber verschiebt */
     {const w=new IntersectionObserver(()=>{offen?w.disconnect():schau()},{threshold:[0,.1,.2,.3,.4,.5,.6,.7,.8,.9,1]});w.observe(stg)}
-    document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(a){sprung=a.getAttribute('href')==='#'+(stg.closest('section')||{}).id;schau()}});
+    document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(a&&!offen){sprung=a.getAttribute('href')==='#'+(stg.closest('section')||{}).id;schau()}});
     bau(stg.clientHeight);io.observe(stg);addEventListener('scroll',schau,{passive:true});schau();
     /* nur bei neuer Breite neu bauen, nicht wenn die Adressleiste ein- oder ausfährt */
-    addEventListener('resize',()=>{if(innerWidth===br)return;nr++;lauf=null;bau(stg.clientHeight);if(offen){cur=1;stg.classList.add('vh-off');stg.classList.remove('nah')}else{cur=0;schau()}});
+    addEventListener('resize',()=>{if(innerWidth===br)return;nr++;lauf=null;steigt=false;bau(stg.clientHeight);if(offen){cur=1;stg.classList.add('vh-off');stg.classList.remove('nah')}else{cur=0;schau()}});
     /* Aktwechsel: kurz zu, Inhalt tauschen, wieder auf */
-    window.__svAkt=fn=>{offen=true;nah();if(!lauf)frisch();stg.classList.remove('vh-off');fahr(0,ZU,sanft);
+    window.__svAkt=fn=>{offen=true;steigt=false;nah();if(!lauf)frisch();stg.classList.remove('vh-off');fahr(0,ZU,sanft);
       setTimeout(()=>{const h0=stg.clientHeight;fn();let h1=stg.clientHeight;stg.getAnimations().forEach(a=>{const k=a.effect.getKeyframes().map(x=>parseFloat(x.height)).filter(x=>x>0);if(k.length)h1=k[k.length-1]});
         nr++;lauf=null;cur=0;bau(h1,h0);bereit().then(auf)},430)};
     return}
