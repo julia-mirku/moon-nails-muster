@@ -1236,6 +1236,13 @@ html #salons .infocard,html #programm .akt-stage,html #kritiken .kq{background-c
   .mini-x:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
 }
 </style>
+<style id="zusammen-30-12">/* Alles auf einmal: keine gestaffelten Blöcke */
+.reveal,.reveal.in{opacity:1;transform:none;transition:none}
+html .hero .rise,html .hero .regal{transition:opacity .45s ease!important;transition-delay:0s!important}
+html .hero .rise{transform:none}
+html .hero .ticket{opacity:1;transform:none;transition:none}
+html .hero.b .bgwall{opacity:0;transition:opacity .45s ease}html .hero.b.open .bgwall{opacity:1}
+</style>
 </head>
 <body>
 <header class="top" id="top">
@@ -1293,7 +1300,10 @@ html #salons .infocard,html #programm .akt-stage,html #kritiken .kq{background-c
     <span class="wand-no" id="wandNo" aria-live="polite"></span>
     <div class="regal-tip" id="regalTip" aria-hidden="true"><i></i><b data-en="Click to open the Set Studio">Klick führt ins Set-Studio</b></div>
   </div>
-</section><script>requestAnimationFrame(()=>requestAnimationFrame(()=>document.getElementById('hero').classList.add('open')))</script>
+</section><script>(()=>{const h=document.getElementById('hero');let da=0;const auf=()=>{if(da)return;da=1;requestAnimationFrame(()=>requestAnimationFrame(()=>h.classList.add('open')))};
+const fertig=i=>i.complete?Promise.resolve():new Promise(z=>{i.addEventListener('load',z,{once:true});i.addEventListener('error',z,{once:true})});
+Promise.all([...h.querySelectorAll('#heroBg,.portal img,.regal-in img')].map(i=>fertig(i).then(()=>i.decode?i.decode().catch(()=>{}):0))).then(auf);setTimeout(auf,1500);
+addEventListener('load',()=>setTimeout(()=>document.querySelectorAll('main img[loading="lazy"]').forEach(i=>{i.loading='eager'}),300))})()</script>
 
 
 <!-- SPIELSTÄTTEN -->
@@ -1550,7 +1560,6 @@ const shc=()=>{sh.classList.remove('open');sh.setAttribute('aria-hidden','true')
 
 /* Vorhang auf – Interaktion erst danach */
 const hero=$('#hero');
-requestAnimationFrame(()=>requestAnimationFrame(()=>hero.classList.add('open')));
 setTimeout(()=>hero.classList.add('live'),1900);
 if(matchMedia('(hover:hover)').matches){hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect();hero.style.setProperty('--sx',(e.clientX-r.left)+'px');hero.style.setProperty('--sy',(e.clientY-r.top)+'px')})}
 
